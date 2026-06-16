@@ -36,3 +36,10 @@ export interface ChartDimensions {
     left: number;
   };
 }
+
+export interface TimeBrush {
+  min: number;
+  max: number;
+}
+
+export const SAFETY_BAND = { min: 55, max: 92 };
