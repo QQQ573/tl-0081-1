@@ -1,0 +1,77 @@
+import { create } from 'zustand';
+import type { OriginData } from '@/types';
+import { mockOrigins } from '@/data/mockData';
+
+interface LabState {
+  origins: OriginData[];
+  visibleOriginIds: string[];
+  controlPoints: Record<string, number>;
+  timeRange: { min: number; max: number };
+  valueRange: { min: number; max: number };
+
+  toggleOrigin: (id: string) => void;
+  setControlPointOffset: (originId: string, offset: number) => void;
+  resetControlPoints: () => void;
+  extendAllByFive: () => void;
+  shortenAllByFive: () => void;
+}
+
+export const useLabStore = create<LabState>((set) => ({
+  origins: mockOrigins,
+  visibleOriginIds: mockOrigins.slice(0, 5).map((o) => o.id),
+  controlPoints: {
+    ethiopia: 0,
+    colombia: 0,
+  },
+  timeRange: { min: 60, max: 150 },
+  valueRange: { min: 0, max: 100 },
+
+  toggleOrigin: (id: string) => {
+    set((state) => {
+      const isVisible = state.visibleOriginIds.includes(id);
+      return {
+        visibleOriginIds: isVisible
+          ? state.visibleOriginIds.filter((x) => x !== id)
+          : [...state.visibleOriginIds, id],
+      };
+    });
+  },
+
+  setControlPointOffset: (originId: string, offset: number) => {
+    set((state) => ({
+      controlPoints: {
+        ...state.controlPoints,
+        [originId]: offset,
+      },
+    }));
+  },
+
+  resetControlPoints: () => {
+    set(() => ({
+      controlPoints: {
+        ethiopia: 0,
+        colombia: 0,
+      },
+    }));
+  },
+
+  extendAllByFive: () => {
+    set((state) => {
+      const newPoints: Record<string, number> = {};
+      Object.entries(state.controlPoints).forEach(([id, offset]) => {
+        newPoints[id] = Math.min(offset + 5, 60);
+      });
+      return { controlPoints: newPoints };
+    });
+  },
+
+  shortenAllByFive: () => {
+    set((state) => {
+      const newPoints: Record<string, number> = {};
+      Object.entries(state.controlPoints).forEach(([id, offset]) => {
+        newPoints[id] = Math.max(offset - 5, -30);
+      });
+      return { controlPoints: newPoints };
+    });
+  },
+}));
